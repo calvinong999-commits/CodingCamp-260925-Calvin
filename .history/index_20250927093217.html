@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My Website – Company Profile</title>
+  <meta name="description" content="Company profile sederhana dengan form kontak dan validasi JavaScript." />
+  <style>
+    :root{
+      --bg: #0f172a;           /* slate-900 */
+      --card: #0b1224;         /* deeper slate */
+      --muted: #94a3b8;        /* slate-400 */
+      --text: #e2e8f0;         /* slate-200 */
+      --brand: #22d3ee;        /* cyan-400 */
+      --brand-2:#38bdf8;       /* sky-400 */
+      --accent:#a78bfa;        /* violet-400 */
+      --success:#22c55e;       /* green-500 */
+      --danger:#ef4444;        /* red-500 */
+      --warning:#f59e0b;       /* amber-500 */
+      --radius:16px;
+      --shadow:0 10px 30px rgba(0,0,0,.3);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Inter,Ubuntu; 
+      color:var(--text); background:radial-gradient(1200px 600px at 10% -10%, #11204a 0%, transparent 60%),
+                        radial-gradient(800px 400px at 120% 10%, #1b2b5f 0%, transparent 60%),
+                        var(--bg);
+      line-height:1.6;
+    }
+    a{color:inherit}
+
+    /* ======= Navbar ======= */
+    .nav{
+      position:sticky; top:0; z-index:50; backdrop-filter:saturate(180%) blur(8px);
+      background:rgba(11,18,36,.6); border-bottom:1px solid rgba(148,163,184,.15);
+    }
+    .nav-inner{max-width:1120px; margin:auto; padding:.6rem 1rem; display:flex; align-items:center; gap:1rem}
+    .brand{display:flex; align-items:center; gap:.8rem; font-weight:700}
+    .brand .logo{width:38px;height:38px;border-radius:50%; display:grid; place-items:center; font-weight:800; color:#0b1224;
+      background: conic-gradient(from 180deg, var(--brand), var(--accent), var(--brand-2));
+      box-shadow:0 2px 10px rgba(34,211,238,.35)
+    }
+    .nav-links{margin-left:auto; display:flex; gap:.5rem; flex-wrap:wrap}
+    .nav-links a{ padding:.45rem .8rem; border:1px solid rgba(148,163,184,.25); border-radius:999px; color:var(--text); text-decoration:none; font-size:.95rem}
+    .nav-links a:hover{ border-color:var(--brand); color:white; box-shadow:0 0 0 3px rgba(34,211,238,.12)}
+
+    /* ======= Sections ======= */
+    section{padding:72px 16px}
+    .container{max-width:1120px; margin:auto}
+    .section-title{font-size:1.6rem; font-weight:800; margin:0 0 20px}
+    .muted{color:var(--muted)}
+    .grid{display:grid; gap:24px}
+
+    /* ======= Hero ======= */
+    .hero{
+      display:grid; gap:24px; grid-template-columns: 1.1fr .9fr; align-items:center
+    }
+    @media (max-width: 920px){ .hero{grid-template-columns:1fr} }
+    .hero h1{font-size:2.2rem; line-height:1.2; margin:0}
+    .hero p{margin:.4rem 0 1.2rem}
+    .cta{display:flex; gap:.8rem; flex-wrap:wrap}
+    .btn{ padding:.8rem 1rem; border-radius:12px; border:1px solid transparent; cursor:pointer; font-weight:700}
+    .btn-primary{ background:linear-gradient(135deg,var(--brand),var(--accent)); color:#0b1224; box-shadow:var(--shadow)}
+    .btn-outline{ background:transparent; color:var(--text); border-color:rgba(148,163,184,.35)}
+
+    .hero-card{ background:linear-gradient(180deg, rgba(56,189,248,.17), rgba(167,139,250,.12)); border:1px solid rgba(148,163,184,.25); border-radius:var(--radius); padding:20px; min-height:260px; display:grid; place-items:center; text-align:center}
+    .ratio{ width:100%; max-width:580px; aspect-ratio: 16/9; border-radius:12px; background: repeating-linear-gradient(45deg, rgba(148,163,184,.15) 0 12px, rgba(148,163,184,.07) 12px 24px); border:1px dashed rgba(148,163,184,.35); display:grid; place-items:center; color:var(--muted)}
+
+    /* ======= HQ ======= */
+    .hq{ grid-template-columns: repeat(3,1fr)}
+    @media (max-width: 800px){ .hq{grid-template-columns: 1fr} }
+    .city{ background:var(--card); border:1px solid rgba(148,163,184,.25); border-radius:20px; padding:18px; text-align:center; transition:.2s transform}
+    .city:hover{ transform: translateY(-3px)}
+    .bubble{ width:120px; height:120px; margin:6px auto 12px; border-radius:999px; display:grid; place-items:center; color:#0b1224; font-weight:800; letter-spacing:.5px; background:conic-gradient(from 210deg, var(--brand), var(--brand-2), var(--accent)); box-shadow:var(--shadow)}
+
+    /* ======= Contact ======= */
+    .contact{ grid-template-columns: 1.05fr .95fr }
+    @media (max-width: 920px){ .contact{grid-template-columns: 1fr} }
+    form{ background:var(--card); border:1px solid rgba(148,163,184,.25); border-radius:20px; padding:18px; display:grid; gap:14px}
+    .field{ display:grid; gap:8px}
+    label{ font-weight:600}
+    input,textarea,select{ width:100%; padding:.8rem .9rem; border-radius:12px; background:#0a152d; border:1px solid rgba(148,163,184,.25); color:var(--text)}
+    input:focus, textarea:focus, select:focus{ outline:none; border-color:var(--brand); box-shadow:0 0 0 4px rgba(34,211,238,.15)}
+    textarea{ min-height:120px; resize:vertical}
+    .inline{ display:flex; gap:12px; align-items:center; flex-wrap:wrap}
+    .error{ color:var(--danger); font-size:.9rem; display:none}
+    .hint{ color:var(--muted); font-size:.9rem}
+    .toast{ position:fixed; right:16px; bottom:16px; padding:12px 14px; background:#051127; color:var(--text); border:1px solid rgba(148,163,184,.25); border-left:5px solid var(--success); border-radius:10px; box-shadow:var(--shadow); opacity:0; transform:translateY(10px); transition:.25s}
+    .toast.show{ opacity:1; transform:translateY(0)}
+
+    /* ======= Preview card ======= */
+    .preview{ background:linear-gradient(180deg, rgba(34,211,238,.08), rgba(167,139,250,.05)); border:1px solid rgba(148,163,184,.25); border-radius:20px; padding:18px}
+    .kv{ display:grid; grid-template-columns:120px 1fr; gap:4px 12px; font-size:.98rem}
+    .kv b{ color:#cbd5e1}
+    .sep{ height:1px; background:rgba(148,163,184,.2); margin:12px 0}
+
+    /* ======= Footer ======= */
+    footer{ border-top:1px solid rgba(148,163,184,.15); color:var(--muted); padding:28px 16px; text-align:center}
+
+    /* Utilities */
+    .badge{ display:inline-block; padding:.28rem .58rem; border-radius:999px; font-size:.78rem; background:rgba(56,189,248,.15); border:1px solid rgba(56,189,248,.4)}
+  </style>
+</head>
+<body>
+  <!-- ======= Navbar ======= -->
+  <nav class="nav" aria-label="Primary">
+    <div class="nav-inner">
+      <a href="#home" class="brand" aria-label="Beranda">
+        <span class="logo" aria-hidden="true">W</span>
+        <span>My Website</span>
+      </a>
+      <div class="nav-links">
+        <a href="#home">Home</a>
+        <a href="#profile">Our Profile</a>
+        <a href="#portfolio">Portfolio</a>
+        <a href="#contact">Message Us</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ======= Hero ======= -->
+  <section id="home">
+    <div class="container hero">
+      <div>
+        <p class="badge" id="currentTime" aria-live="polite">Memuat waktu…</p>
+        <h1>Hi <span id="guestName">Calvin</span>, Selamat Datang di Website Calvin</h1>
+        <p class="muted">Ini adalah website latihan pertama yang ditingkatkan: desain modern, aksesibilitas, dan validasi form yang lengkap.</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="#contact">Kirim Pesan</a>
+          <a class="btn btn-outline" href="#profile">Lihat Profile</a>
+        </div>
+      </div>
+     <div class="hero-card">
+  <img src="banner2.png" alt="Banner foto" style="width:100%; border-radius:12px; object-fit:cover; aspect-ratio:16/9;" />
+</div>
+
+    </div>
+  </section>
+
+  <!-- ======= Headquarters ======= -->
+  <section id="profile">
+    <div class="container">
+      <h2 class="section-title">Our Headquarter</h2>
+      <div class="grid hq">
+        <article class="city" aria-label="Jakarta">
+          <div class="bubble">JKTA</div>
+          <h3 style="margin:.2rem 0 .3rem">Jakarta</h3>
+          <p class="muted">Kantor pusat & tim product.</p>
+        </article>
+        <article class="city" aria-label="Bandung">
+          <div class="bubble">BDG</div>
+          <h3 style="margin:.2rem 0 .3rem">Bandung</h3>
+          <p class="muted">R&D dan engineering.</p>
+        </article>
+        <article class="city" aria-label="Surabaya">
+          <div class="bubble">SBY</div>
+          <h3 style="margin:.2rem 0 .3rem">Surabaya</h3>
+          <p class="muted">Customer success & support.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= Portfolio (placeholder) ======= -->
+  <section id="portfolio">
+    <div class="container">
+      <h2 class="section-title">Portfolio</h2>
+      <p class="muted">Saya adalah seorang anak SMK yang ingin mencoba dan belajar coding.</p>
+    </div>
+  </section>
+
+  <!-- ======= Contact ======= -->
+  <section id="contact">
+    <div class="container">
+      <h2 class="section-title">Message Us</h2>
+      <div class="grid contact">
+        <!-- Form -->
+        <form id="contactForm" novalidate>
+          <div class="field">
+            <label for="name">Nama</label>
+            <input id="name" name="name" type="text" placeholder="Nama lengkap" autocomplete="name" required minlength="3" />
+            <span class="error" id="err-name">Nama minimal 3 karakter.</span>
+          </div>
+
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" placeholder="nama@contoh.com" autocomplete="email" required />
+            <span class="error" id="err-email">Format email tidak valid.</span>
+          </div>
+
+          <div class="field">
+            <label for="phone">Nomor HP</label>
+            <input id="phone" name="phone" type="tel" placeholder="08xxxxxxxxxx" inputmode="numeric" pattern="^0[0-9]{9,14}$" required />
+            <span class="hint">Gunakan angka saja, mulai dengan 0. Contoh: 081234567890</span>
+            <span class="error" id="err-phone">Nomor HP tidak valid.</span>
+          </div>
+
+          <div class="inline">
+            <div class="field" style="flex:1 1 220px">
+              <label for="dob">Tanggal Lahir</label>
+              <input id="dob" name="dob" type="date" required />
+              <span class="error" id="err-dob">Tanggal lahir wajib diisi.</span>
+            </div>
+            <div class="field" style="flex:1 1 220px">
+              <label for="gender">Jenis Kelamin</label>
+              <select id="gender" name="gender" required>
+                <option value="" disabled selected>Pilih</option>
+                <option>Pria</option>
+                <option>Wanita</option>
+                <option>Lainnya</option>
+              </select>
+              <span class="error" id="err-gender">Pilih salah satu.</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="message">Pesan</label>
+            <textarea id="message" name="message" placeholder="Tulis pesan Anda…" minlength="10" required></textarea>
+            <span class="error" id="err-message">Pesan minimal 10 karakter.</span>
+          </div>
+
+          <div class="inline" style="justify-content:space-between; align-items:center">
+            <label class="inline" style="gap:8px"><input type="checkbox" id="agree" required /> <span>Saya setuju dengan kebijakan privasi</span></label>
+            <button class="btn btn-primary" type="submit">Kirim</button>
+          </div>
+
+          <p class="muted" style="margin:0">Semua data disimpan hanya untuk kebutuhan komunikasi. Tidak dibagikan ke pihak ketiga.</p>
+        </form>
+
+        <!-- Preview card -->
+        <aside class="preview" aria-live="polite">
+          <p class="muted" style="margin:0 0 8px">Ringkasan</p>
+          <div class="kv"><b>Current time</b><span id="timePreview">—</span></div>
+          <div class="kv"><b>Nama Lengkap</b><span id="pv-name">—</span></div>
+          <div class="kv"><b>Email</b><span id="pv-email">—</span></div>
+          <div class="kv"><b>Tanggal Lahir</b><span id="pv-dob">—</span></div>
+          <div class="kv"><b>Jenis Kelamin</b><span id="pv-gender">—</span></div>
+          <div class="kv"><b>Nomor HP</b><span id="pv-phone">—</span></div>
+          <div class="sep"></div>
+          <div class="kv"><b>Pesan</b><span id="pv-message" style="white-space:pre-wrap">—</span></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <small>Created by <b>Calvin</b>. Desain & kode oleh Terinspirasi dari RevoU. • <a href="#home">Kembali ke atas</a></small>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">Pesan terkirim! Kami akan menghubungi Anda segera.</div>
+
+  <script>
+    // ===== Helper: waktu lokal =====
+    const fmt = new Intl.DateTimeFormat('id-ID',{ dateStyle:'full', timeStyle:'medium' })
+    function tick(){
+      const now = new Date();
+      document.getElementById('currentTime').textContent = fmt.format(now)
+      document.getElementById('timePreview').textContent = fmt.format(now)
+    }
+    tick(); setInterval(tick, 1000)
+
+    // ===== Live preview dari input =====
+    const binds = [
+      ['name','pv-name','guestName'],
+      ['email','pv-email'],
+      ['dob','pv-dob'],
+      ['gender','pv-gender'],
+      ['phone','pv-phone'],
+      ['message','pv-message']
+    ]
+    for(const [src, target, extra] of binds){
+      const el = document.getElementById(src)
+      const tgt = document.getElementById(target)
+      const extraEl = extra ? document.getElementById(extra) : null
+      const update = () => { tgt.textContent = el.value || '—'; if(extraEl) extraEl.textContent = el.value || 'Guest' }
+      el.addEventListener('input', update); el.addEventListener('change', update); update()
+    }
+
+    // ===== Validasi form (HTML5 + JS) =====
+    const form = document.getElementById('contactForm')
+    const show = (id, flag) => document.getElementById(id).style.display = flag ? 'block' : 'none'
+
+    function validate(){
+      let ok = true
+      const name = document.getElementById('name')
+      if(name.value.trim().length < 3){ ok = false; show('err-name', true) } else show('err-name', false)
+
+      const email = document.getElementById('email')
+      if(!email.validity.valid){ ok = false; show('err-email', true) } else show('err-email', false)
+
+      const phone = document.getElementById('phone')
+      const phoneRe = /^0[0-9]{9,14}$/
+      if(!phoneRe.test(phone.value)){ ok = false; show('err-phone', true) } else show('err-phone', false)
+
+      const dob = document.getElementById('dob')
+      if(!dob.value){ ok = false; show('err-dob', true) } else show('err-dob', false)
+
+      const gender = document.getElementById('gender')
+      if(!gender.value){ ok = false; show('err-gender', true) } else show('err-gender', false)
+
+      const msg = document.getElementById('message')
+      if(msg.value.trim().length < 10){ ok = false; show('err-message', true) } else show('err-message', false)
+
+      const agree = document.getElementById('agree')
+      if(!agree.checked){ ok = false; alert('Mohon setujui kebijakan privasi terlebih dahulu.') }
+
+      return ok
+    }
+
+    form.addEventListener('submit', (e)=>{
+      e.preventDefault()
+      if(!validate()) return
+      // simulasi submit
+      const toast = document.getElementById('toast')
+      toast.classList.add('show')
+      setTimeout(()=> toast.classList.remove('show'), 2600)
+      form.reset()
+      // reset preview setelah reset
+      document.querySelectorAll('#pv-name,#pv-email,#pv-dob,#pv-gender,#pv-phone,#pv-message').forEach(n=> n.textContent='—')
+      document.getElementById('guestName').textContent = 'Guest'
+    })
+
+    // Smooth scroll kecil
+    document.querySelectorAll('a[href^="#"]').forEach(a=>{
+      a.addEventListener('click', (e)=>{
+        const id = a.getAttribute('href')
+        if(id.length>1){ e.preventDefault(); document.querySelector(id).scrollIntoView({behavior:'smooth'}) }
+      })
+    })
+  </script>
+</body>
+</html>
